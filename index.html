@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أهلاً ست زهراء 🌸</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0d0b14;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #fff;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    user-select: none;
+  }
+
+  #stars-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.9s ease;
+    padding: 20px;
+  }
+  .page.active { opacity: 1; pointer-events: all; }
+
+  /* PAGE 1 */
+  .p1-title {
+    font-size: clamp(2rem, 8vw, 4rem);
+    font-weight: 700;
+    background: linear-gradient(135deg, #ffb7d5, #fff, #ffb7d5);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-align: center;
+    animation: float 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 18px rgba(255,150,180,0.5));
+    margin-bottom: 16px;
+  }
+  .p1-sub {
+    font-size: clamp(1.1rem, 4vw, 1.6rem);
+    color: #f9c8dc;
+    letter-spacing: 2px;
+    margin-bottom: 48px;
+    opacity: 0.85;
+    text-align: center;
+  }
+
+  /* BUTTON */
+  .glow-btn {
+    background: linear-gradient(135deg, #e8657a, #c94b6e);
+    color: #fff;
+    border: none;
+    padding: 14px 38px;
+    font-size: clamp(1rem, 3.5vw, 1.25rem);
+    border-radius: 50px;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 0 20px rgba(220,80,110,0.55), 0 0 50px rgba(220,80,110,0.25);
+    transition: transform 0.2s, box-shadow 0.2s;
+    animation: pulse-btn 2.5s ease-in-out infinite;
+    letter-spacing: 1px;
+  }
+  .glow-btn:hover { transform: scale(1.07); box-shadow: 0 0 30px rgba(220,80,110,0.8), 0 0 70px rgba(220,80,110,0.35); }
+  .glow-btn:active { transform: scale(0.96); }
+
+  /* PAGE 2 */
+  .card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,180,200,0.2);
+    border-radius: 24px;
+    padding: clamp(24px, 5vw, 48px);
+    max-width: 560px;
+    width: 100%;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 60px rgba(220,80,120,0.15), inset 0 0 30px rgba(255,150,180,0.04);
+    text-align: center;
+  }
+  .card-title {
+    font-size: clamp(1.4rem, 5vw, 2rem);
+    background: linear-gradient(135deg, #ffb7d5, #fff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 24px;
+    filter: drop-shadow(0 0 10px rgba(255,150,180,0.4));
+  }
+  #msg-area {
+    display: none;
+    min-height: 200px;
+    text-align: right;
+    direction: rtl;
+  }
+  #typed-msg {
+    font-size: clamp(0.95rem, 3vw, 1.12rem);
+    line-height: 2;
+    color: #f3d5e4;
+    white-space: pre-wrap;
+  }
+  #cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1.1em;
+    background: #ffb7d5;
+    margin-right: 2px;
+    vertical-align: middle;
+    animation: blink 0.7s step-end infinite;
+  }
+  #next-btn-2 { display: none; margin-top: 28px; }
+
+  /* PAGE 3 */
+  .p3-title {
+    font-size: clamp(1.4rem, 5vw, 2rem);
+    background: linear-gradient(135deg, #ffb7d5, #fff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+    filter: drop-shadow(0 0 10px rgba(255,150,180,0.4));
+    text-align: center;
+  }
+  .p3-instructions {
+    font-size: clamp(0.85rem, 2.8vw, 1rem);
+    color: #f9c8dc;
+    opacity: 0.75;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+  #game-wrap {
+    position: relative;
+    width: min(340px, 88vw);
+    height: min(340px, 88vw);
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,180,200,0.18);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(220,80,120,0.1);
+  }
+  #big-heart {
+    position: absolute;
+    line-height: 1;
+    filter: drop-shadow(0 0 14px rgba(255,100,130,0.8));
+    animation: pulse-heart 1.4s ease-in-out infinite;
+    pointer-events: none;
+  }
+  #small-heart {
+    position: absolute;
+    line-height: 1;
+    cursor: grab;
+    filter: drop-shadow(0 0 8px rgba(255,180,200,0.6));
+    touch-action: none;
+  }
+  #small-heart:active { cursor: grabbing; }
+
+  #touch-controls {
+    display: none;
+    grid-template-columns: repeat(3, 52px);
+    grid-template-rows: repeat(2, 52px);
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .dir-btn {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,180,200,0.2);
+    border-radius: 12px;
+    color: #ffb7d5;
+    font-size: 1.3rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dir-btn:active { background: rgba(255,100,130,0.25); }
+  @media (pointer: coarse) { #touch-controls { display: grid; } }
+
+  #win-overlay {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: rgba(13,11,20,0.9);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20px;
+    z-index: 5;
+    text-align: center;
+    padding: 20px;
+  }
+  .win-text1 {
+    font-size: clamp(1.6rem, 6vw, 2.4rem);
+    background: linear-gradient(135deg, #ffb7d5, #fff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 14px rgba(255,150,180,0.6));
+    margin-bottom: 10px;
+    animation: float 2s ease-in-out infinite;
+  }
+  .win-text2 {
+    font-size: clamp(0.9rem, 3vw, 1.1rem);
+    color: #f3d5e4;
+    opacity: 0.85;
+    margin-bottom: 24px;
+  }
+
+  .confetti-piece {
+    position: fixed;
+    width: 8px; height: 8px;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 999;
+    animation: fall linear forwards;
+  }
+  .float-heart {
+    position: fixed;
+    pointer-events: none;
+    z-index: 998;
+    font-size: 1.4rem;
+    animation: rise linear forwards;
+  }
+
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  @keyframes pulse-btn {
+    0%,100%{box-shadow:0 0 20px rgba(220,80,110,0.55),0 0 50px rgba(220,80,110,0.25)}
+    50%{box-shadow:0 0 30px rgba(220,80,110,0.85),0 0 70px rgba(220,80,110,0.4)}
+  }
+  @keyframes pulse-heart { 0%,100%{transform:scale(1)} 50%{transform:scale(1.18)} }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+  @keyframes fall {
+    0%{transform:translateY(-20px) rotate(0deg);opacity:1}
+    100%{transform:translateY(110vh) rotate(540deg);opacity:0}
+  }
+  @keyframes rise {
+    0%{transform:translateY(0) scale(1);opacity:1}
+    100%{transform:translateY(-85vh) scale(0.4);opacity:0}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+
+<!-- PAGE 1 -->
+<div class="page active" id="page1">
+  <div class="p1-title">أهلاً ست زهراء 🌸</div>
+  <div class="p1-sub">نورتي المكان.</div>
+  <button class="glow-btn" onclick="goTo(2)">اضغطي هنا ❤️</button>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page" id="page2">
+  <div class="card">
+    <div class="card-title">📩 رسالة صغيرة</div>
+    <button class="glow-btn" id="read-btn" onclick="startTyping()">اضغطي هنا حتى تقرين رسالتي</button>
+    <div id="msg-area">
+      <p id="typed-msg"></p><span id="cursor"></span>
+    </div>
+    <button class="glow-btn" id="next-btn-2" onclick="goTo(3)">يلا نلعب ❤️</button>
+  </div>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page" id="page3" style="gap:10px;">
+  <div class="p3-title">وصلي القلب ❤️</div>
+  <div class="p3-instructions">حركي القلب الصغير حتى يوصل للقلب الكبير.</div>
+  <div id="game-wrap">
+    <div id="big-heart">💗</div>
+    <div id="small-heart">🤍</div>
+    <div id="win-overlay">
+      <div class="win-text1">أحسنتِ ❤️</div>
+      <div class="win-text2">شكراً لأنج كملتي المفاجأة.</div>
+      <button class="glow-btn" id="final-btn" style="display:none;" onclick="endSurprise()">انتهت المفاجأة 🌸</button>
+    </div>
+  </div>
+  <div id="touch-controls">
+    <div style="grid-column:1;grid-row:1"></div>
+    <button class="dir-btn" data-dir="up" style="grid-column:2;grid-row:1">▲</button>
+    <div style="grid-column:3;grid-row:1"></div>
+    <button class="dir-btn" data-dir="left" style="grid-column:1;grid-row:2">◀</button>
+    <button class="dir-btn" data-dir="down" style="grid-column:2;grid-row:2">▼</button>
+    <button class="dir-btn" data-dir="right" style="grid-column:3;grid-row:2">▶</button>
+  </div>
+</div>
+
+<script>
+/* ── STARS ── */
+(function(){
+  const c = document.getElementById('stars-canvas');
+  const ctx = c.getContext('2d');
+  let stars = [];
+  function resize(){
+    c.width = innerWidth; c.height = innerHeight;
+    stars = Array.from({length:150}, () => ({
+      x: Math.random() * c.width,
+      y: Math.random() * c.height,
+      r: Math.random() * 1.3 + 0.3,
+      o: Math.random(),
+      s: Math.random() * 0.012 + 0.004
+    }));
+  }
+  resize();
+  addEventListener('resize', resize);
+  (function draw(){
+    ctx.clearRect(0, 0, c.width, c.height);
+    stars.forEach(s => {
+      s.o += s.s;
+      if(s.o > 1 || s.o < 0) s.s *= -1;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,200,220,${0.3 + s.o * 0.7})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  })();
+})();
+
+/* ── PAGE NAV ── */
+function goTo(n){
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  setTimeout(() => document.getElementById('page' + n).classList.add('active'), 80);
+  if(n === 3) setTimeout(initGame, 200);
+}
+
+/* ── TYPING ── */
+const fullMsg = `اعتبري هذا مجرد عربون صداقة بسيط.
+يمكن يعجبج...
+ويمكن تشوفينه شيء عادي.
+بس حبيت أسوي لج شيء مختلف،
+شيء يخليج تبتسمين ولو لدقيقة.
+ما أعتقد أحد سوا هيچ فكرة إلج،
+وحبيت أكون أول واحد يفاجئج بيها.
+أتمنى هاي المفاجأة تكون خفيفة ولطيفة،
+وتبقى ذكرى حلوة. 🌸`;
+
+function startTyping(){
+  document.getElementById('read-btn').style.display = 'none';
+  document.getElementById('msg-area').style.display = 'block';
+  const el = document.getElementById('typed-msg');
+  let i = 0;
+  el.textContent = '';
+  (function type(){
+    if(i < fullMsg.length){
+      el.textContent += fullMsg[i++];
+      setTimeout(type, 42);
+    } else {
+      document.getElementById('cursor').style.display = 'none';
+      document.getElementById('next-btn-2').style.display = 'inline-block';
+    }
+  })();
+}
+
+/* ── GAME ── */
+let gx, gy, step, bx, by, smSize, bigSize, gameRunning = false;
+
+function initGame(){
+  const wrap = document.getElementById('game-wrap');
+  const W = wrap.clientWidth, H = wrap.clientHeight;
+  smSize  = Math.floor(W * 0.13);
+  bigSize = Math.floor(W * 0.22);
+  step    = Math.floor(W * 0.05);
+
+  bx = Math.floor(W * 0.10);
+  by = Math.floor(H * 0.10);
+
+  gx = Math.floor(W * 0.62);
+  gy = Math.floor(H * 0.60);
+
+  const big = document.getElementById('big-heart');
+  big.style.fontSize = bigSize + 'px';
+  big.style.left = bx + 'px';
+  big.style.top  = by + 'px';
+
+  const sm = document.getElementById('small-heart');
+  sm.style.fontSize = smSize + 'px';
+
+  document.getElementById('win-overlay').style.display = 'none';
+  document.getElementById('final-btn').style.display   = 'none';
+  drawSmall();
+  gameRunning = true;
+}
+
+function drawSmall(){
+  const sm = document.getElementById('small-heart');
+  sm.style.left = gx + 'px';
+  sm.style.top  = gy + 'px';
+}
+
+function move(dir){
+  if(!gameRunning) return;
+  const wrap = document.getElementById('game-wrap');
+  const W = wrap.clientWidth, H = wrap.clientHeight;
+  if(dir === 'up')    gy = Math.max(0, gy - step);
+  if(dir === 'down')  gy = Math.min(H - smSize, gy + step);
+  if(dir === 'left')  gx = Math.max(0, gx - step);
+  if(dir === 'right') gx = Math.min(W - smSize, gx + step);
+  drawSmall();
+  checkWin();
+}
+
+function checkWin(){
+  const cx1 = gx + smSize/2,  cy1 = gy + smSize/2;
+  const cx2 = bx + bigSize/2, cy2 = by + bigSize/2;
+  if(Math.hypot(cx1-cx2, cy1-cy2) < bigSize * 0.55){
+    gameRunning = false;
+    spawnConfetti();
+    spawnHearts();
+    const wo = document.getElementById('win-overlay');
+    wo.style.display = 'flex';
+    setTimeout(() => document.getElementById('final-btn').style.display = 'inline-block', 1000);
+  }
+}
+
+function endSurprise(){
+  const p = document.getElementById('page3');
+  p.style.transition = 'opacity 1.2s';
+  p.style.opacity = '0';
+  p.style.pointerEvents = 'none';
+}
+
+/* confetti */
+function spawnConfetti(){
+  const cols = ['#ffb7d5','#f9c8dc','#e86c8a','#fff','#c94b6e','#f7a8c0','#ffd6e7'];
+  for(let i=0;i<70;i++){
+    const d = document.createElement('div');
+    d.className = 'confetti-piece';
+    d.style.cssText = `left:${Math.random()*100}vw;top:-10px;background:${cols[Math.floor(Math.random()*cols.length)]};border-radius:${Math.random()>.5?'50%':'3px'};animation-duration:${1.8+Math.random()*2.4}s;animation-delay:${Math.random()*.8}s;`;
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 5000);
+  }
+}
+function spawnHearts(){
+  const emojis = ['❤️','🌸','💕','💗','✨','💖'];
+  for(let i=0;i<20;i++){
+    const h = document.createElement('div');
+    h.className = 'float-heart';
+    h.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    h.style.cssText = `left:${5+Math.random()*90}vw;bottom:0;animation-duration:${1.6+Math.random()*2.2}s;animation-delay:${Math.random()*1.2}s;`;
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 5000);
+  }
+}
+
+/* keyboard */
+document.addEventListener('keydown', e => {
+  const map = {ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
+  if(map[e.key]){ e.preventDefault(); move(map[e.key]); }
+});
+
+/* touch buttons */
+document.querySelectorAll('.dir-btn').forEach(btn => {
+  btn.addEventListener('touchstart', e => { e.preventDefault(); move(btn.dataset.dir); }, {passive:false});
+  btn.addEventListener('mousedown',  e => { e.preventDefault(); move(btn.dataset.dir); });
+});
+
+/* drag small heart */
+(function(){
+  const sm = document.getElementById('small-heart');
+  let drag=false, ox=0, oy=0;
+
+  function getRect(){ return document.getElementById('game-wrap').getBoundingClientRect(); }
+
+  sm.addEventListener('mousedown', e => {
+    if(!gameRunning) return;
+    drag=true; const r=getRect();
+    ox=e.clientX-r.left-gx; oy=e.clientY-r.top-gy;
+  });
+  window.addEventListener('mousemove', e => {
+    if(!drag||!gameRunning) return;
+    const r=getRect(), W=r.width, H=r.height;
+    gx=Math.max(0,Math.min(W-smSize, e.clientX-r.left-ox));
+    gy=Math.max(0,Math.min(H-smSize, e.clientY-r.top-oy));
+    drawSmall(); checkWin();
+  });
+  window.addEventListener('mouseup', () => drag=false);
+
+  sm.addEventListener('touchstart', e => {
+    if(!gameRunning) return;
+    drag=true; const t=e.touches[0], r=getRect();
+    ox=t.clientX-r.left-gx; oy=t.clientY-r.top-gy;
+  }, {passive:true});
+  window.addEventListener('touchmove', e => {
+    if(!drag||!gameRunning) return;
+    const t=e.touches[0], r=getRect(), W=r.width, H=r.height;
+    gx=Math.max(0,Math.min(W-smSize, t.clientX-r.left-ox));
+    gy=Math.max(0,Math.min(H-smSize, t.clientY-r.top-oy));
+    drawSmall(); checkWin();
+  }, {passive:true});
+  window.addEventListener('touchend', () => drag=false);
+})();
+</script>
+</body>
+</html>
